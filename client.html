@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТРПО — Лабораторная №3, вариант 12</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        label { display: block; margin-top: 14px; }
+        input { width: 220px; padding: 8px; margin-top: 5px; }
+        button { margin-top: 18px; padding: 9px 18px; cursor: pointer; }
+        pre { background: #f3f3f3; padding: 14px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>Количество дней между двумя датами</h1>
+    <p>Формат даты: ДД.ММ.ГГГГ</p>
+
+    <label>
+        Первая дата:
+        <input id="dateFrom" value="01.12.2026" placeholder="ДД.ММ.ГГГГ">
+    </label>
+
+    <label>
+        Вторая дата:
+        <input id="dateTo" value="12.12.2026" placeholder="ДД.ММ.ГГГГ">
+    </label>
+
+    <button id="sendBtn">Вычислить</button>
+
+    <h2>Ответ сервера</h2>
+    <pre id="result">Нажмите «Вычислить»</pre>
+
+    <script>
+        document.getElementById('sendBtn').addEventListener('click', async () => {
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const result = document.getElementById('result');
+
+            try {
+                const response = await fetch('/api/v1/dates/difference', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dateFrom, dateTo })
+                });
+
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.textContent = 'Не удалось обратиться к серверу: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

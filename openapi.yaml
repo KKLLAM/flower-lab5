@@ -1,0 +1,3989 @@
+openapi: 3.0.3
+info:
+  title: Магазин цветов — ТРПО ЛР №4
+  version: 1.0.0
+  description: >-
+    Учебное API. OTP в локальном режиме выводится в консоль; на хостинге доставка OTP не подключена. Для
+    демонстрации созданы подтверждённые учебные аккаунты. Оплата моделируется.
+servers:
+  - url: /
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Регистрация клиента (OTP в локальном режиме)
+      description: Публичный метод.
+      parameters: []
+      responses:
+        '201':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      user_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID пользователя.
+                      is_verified:
+                        type: boolean
+                        description: Признак подтверждения учётной записи.
+                      expires_in:
+                        type: integer
+                        minimum: 600
+                        maximum: 600
+                        description: Срок действия в секундах.
+                    required:
+                      - user_id
+                      - is_verified
+                      - expires_in
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '409':
+          description: EMAIL_ALREADY_EXISTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - EMAIL_ALREADY_EXISTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  minLength: 1
+                  maxLength: 254
+                  format: email
+                  description: Электронная почта пользователя.
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 64
+                  format: password
+                  description: Пароль учётной записи приложения. Не более 72 байт UTF-8 (bcrypt).
+                full_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                  description: Имя пользователя.
+                phone:
+                  type: string
+                  minLength: 1
+                  maxLength: 13
+                  pattern: ^\+375[0-9]{9}$
+                  description: Номер телефона в формате +375XXXXXXXXX.
+              required:
+                - email
+                - password
+                - full_name
+                - phone
+              additionalProperties: false
+  /api/v1/auth/verify:
+    post:
+      summary: Подтверждение одноразовым кодом
+      description: Публичный метод.
+      parameters: []
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 2048
+                        description: 'JWT для запросов с заголовком Authorization: Bearer.'
+                      refresh_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                        description: Токен обновления пары токенов.
+                      expires_in:
+                        type: integer
+                        minimum: 900
+                        maximum: 900
+                        description: Срок действия в секундах.
+                      role:
+                        type: string
+                        enum:
+                          - CLIENT
+                          - FLORIST
+                          - ADMIN
+                        description: Роль пользователя в приложении.
+                    required:
+                      - access_token
+                      - refresh_token
+                      - expires_in
+                      - role
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: INVALID_OTP_CODE, VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_OTP_CODE
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: USER_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - USER_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '410':
+          description: OTP_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - OTP_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 36
+                  format: uuid
+                  description: UUID пользователя.
+                code:
+                  type: string
+                  minLength: 1
+                  maxLength: 6
+                  pattern: ^[0-9]{6}$
+                  description: Одноразовый шестизначный код подтверждения.
+              required:
+                - user_id
+                - code
+              additionalProperties: false
+  /api/v1/auth/login:
+    post:
+      summary: Вход и получение пары токенов
+      description: Публичный метод.
+      parameters: []
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 2048
+                        description: 'JWT для запросов с заголовком Authorization: Bearer.'
+                      refresh_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                        description: Токен обновления пары токенов.
+                      expires_in:
+                        type: integer
+                        minimum: 900
+                        maximum: 900
+                        description: Срок действия в секундах.
+                      role:
+                        type: string
+                        enum:
+                          - CLIENT
+                          - FLORIST
+                          - ADMIN
+                        description: Роль пользователя в приложении.
+                    required:
+                      - access_token
+                      - refresh_token
+                      - expires_in
+                      - role
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: INVALID_CREDENTIALS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_CREDENTIALS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: EMAIL_NOT_VERIFIED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - EMAIL_NOT_VERIFIED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  minLength: 1
+                  maxLength: 254
+                  format: email
+                  description: Электронная почта пользователя.
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 64
+                  format: password
+                  description: Пароль учётной записи приложения. Не более 72 байт UTF-8 (bcrypt).
+              required:
+                - email
+                - password
+              additionalProperties: false
+  /api/v1/auth/refresh:
+    post:
+      summary: Обновление токенов (старый refresh изымается)
+      description: Публичный метод.
+      parameters: []
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 2048
+                        description: 'JWT для запросов с заголовком Authorization: Bearer.'
+                      refresh_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                        description: Токен обновления пары токенов.
+                      expires_in:
+                        type: integer
+                        minimum: 900
+                        maximum: 900
+                        description: Срок действия в секундах.
+                      role:
+                        type: string
+                        enum:
+                          - CLIENT
+                          - FLORIST
+                          - ADMIN
+                        description: Роль пользователя в приложении.
+                    required:
+                      - access_token
+                      - refresh_token
+                      - expires_in
+                      - role
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: INVALID_REFRESH_TOKEN
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_REFRESH_TOKEN
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  pattern: ^[0-9a-f]{64}$
+                  description: Токен обновления пары токенов.
+              required:
+                - refresh_token
+              additionalProperties: false
+  /api/v1/products:
+    get:
+      summary: Каталог, фильтры и пагинация
+      description: Публичный метод.
+      parameters:
+        - name: page
+          in: query
+          description: Номер страницы
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+            default: 1
+        - name: limit
+          in: query
+          description: Размер страницы
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: max_price
+          in: query
+          description: Предел цены в BYN
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100000000
+            multipleOf: 0.01
+        - name: in_stock_only
+          in: query
+          description: Только доступные букеты
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          minLength: 1
+                          maxLength: 36
+                          format: uuid
+                          description: UUID объекта.
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 150
+                          description: Название букета.
+                        description:
+                          type: string
+                          minLength: 1
+                          maxLength: 1000
+                          description: Описание букета.
+                        assembly_fee:
+                          type: number
+                          minimum: 0
+                          maximum: 90071992547409.9
+                          multipleOf: 0.01
+                          description: Стоимость сборки букета в BYN.
+                        composition:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              flower:
+                                type: string
+                                minLength: 1
+                                maxLength: 150
+                                description: Название вида цветка.
+                              stems:
+                                type: integer
+                                minimum: 1
+                                maximum: 2147483647
+                                description: Количество стеблей указанного вида.
+                            required:
+                              - flower
+                              - stems
+                            additionalProperties: false
+                          minItems: 0
+                          description: Состав букета по видам цветов.
+                        available_qty:
+                          type: integer
+                          minimum: 0
+                          maximum: 9007199254740991
+                          description: Количество букетов, доступных к заказу.
+                        final_price:
+                          type: number
+                          minimum: 0
+                          maximum: 90071992547409.9
+                          multipleOf: 0.01
+                          nullable: true
+                          description: Расчётная стоимость одного букета в BYN; null, если цену рассчитать нельзя.
+                        markdown_pct:
+                          type: integer
+                          minimum: 0
+                          maximum: 30
+                          nullable: true
+                          description: Уценка в процентах; null, если уценка не рассчитана.
+                      required:
+                        - id
+                        - name
+                        - description
+                        - assembly_fee
+                        - composition
+                        - available_qty
+                        - final_price
+                        - markdown_pct
+                      additionalProperties: false
+                    minItems: 0
+                    description: Результат операции.
+        '400':
+          description: INVALID_QUERY_PARAM
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_QUERY_PARAM
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '422':
+          description: PAGINATION_LIMIT_EXCEEDED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAGINATION_LIMIT_EXCEEDED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+  /api/v1/products/{id}:
+    get:
+      summary: Карточка букета
+      description: Публичный метод.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID ресурса
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+            format: uuid
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID объекта.
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 150
+                        description: Название букета.
+                      description:
+                        type: string
+                        minLength: 1
+                        maxLength: 1000
+                        description: Описание букета.
+                      assembly_fee:
+                        type: number
+                        minimum: 0
+                        maximum: 90071992547409.9
+                        multipleOf: 0.01
+                        description: Стоимость сборки букета в BYN.
+                      composition:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            flower:
+                              type: string
+                              minLength: 1
+                              maxLength: 150
+                              description: Название вида цветка.
+                            stems:
+                              type: integer
+                              minimum: 1
+                              maximum: 2147483647
+                              description: Количество стеблей указанного вида.
+                          required:
+                            - flower
+                            - stems
+                          additionalProperties: false
+                        minItems: 0
+                        description: Состав букета по видам цветов.
+                      available_qty:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                        description: Количество букетов, доступных к заказу.
+                      final_price:
+                        type: number
+                        minimum: 0
+                        maximum: 90071992547409.9
+                        multipleOf: 0.01
+                        nullable: true
+                        description: Расчётная стоимость одного букета в BYN; null, если цену рассчитать нельзя.
+                      markdown_pct:
+                        type: integer
+                        minimum: 0
+                        maximum: 30
+                        nullable: true
+                        description: Уценка в процентах; null, если уценка не рассчитана.
+                    required:
+                      - id
+                      - name
+                      - description
+                      - assembly_fee
+                      - composition
+                      - available_qty
+                      - final_price
+                      - markdown_pct
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: INVALID_UUID
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_UUID
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: PRODUCT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PRODUCT_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security: []
+  /api/v1/orders:
+    post:
+      summary: 'Оформление: FEFO-резерв, цена, промокод'
+      description: 'Роли: CLIENT'
+      parameters: []
+      responses:
+        '201':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      order_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID заказа.
+                      status:
+                        type: string
+                        enum:
+                          - NEW
+                          - PAID
+                          - IN_ASSEMBLY
+                          - READY
+                          - DELIVERED
+                        description: Текущий статус заказа.
+                      total_amount:
+                        type: number
+                        minimum: 0
+                        maximum: 90071992547409.9
+                        multipleOf: 0.01
+                        description: Итоговая сумма заказа в BYN.
+                      payment_url:
+                        type: string
+                        minLength: 1
+                        maxLength: 200
+                        description: Путь к операции учебной оплаты.
+                    required:
+                      - order_id
+                      - status
+                      - total_amount
+                      - payment_url
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: PRODUCT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PRODUCT_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '409':
+          description: INSUFFICIENT_STOCK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_STOCK
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '422':
+          description: PROMO_CODE_INVALID
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PROMO_CODE_INVALID
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json; address передаётся только для COURIER.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                delivery_type:
+                  type: string
+                  enum:
+                    - COURIER
+                    - PICKUP
+                  description: 'Способ получения заказа: самовывоз или доставка.'
+                address:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+                  description: Адрес для курьерской доставки.
+                promo_code:
+                  type: string
+                  minLength: 1
+                  maxLength: 32
+                  pattern: ^[a-zA-Z0-9_-]+$
+                  description: Код промокода для заказа.
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID букета.
+                      qty:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                        description: Число букетов в позиции.
+                      greeting_card:
+                        type: string
+                        minLength: 1
+                        maxLength: 300
+                        description: Текст открытки.
+                    required:
+                      - product_id
+                      - qty
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 20
+                  description: Позиции заказа.
+              required:
+                - delivery_type
+                - items
+              additionalProperties: false
+  /api/v1/orders/my:
+    get:
+      summary: История заказов текущего клиента
+      description: 'Роли: CLIENT'
+      parameters: []
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        order_id:
+                          type: string
+                          minLength: 1
+                          maxLength: 36
+                          format: uuid
+                          description: UUID заказа.
+                        status:
+                          type: string
+                          enum:
+                            - NEW
+                            - PAID
+                            - IN_ASSEMBLY
+                            - READY
+                            - DELIVERED
+                          description: Текущий статус заказа.
+                        total_amount:
+                          type: number
+                          minimum: 0
+                          maximum: 90071992547409.9
+                          multipleOf: 0.01
+                          description: Итоговая сумма заказа в BYN.
+                        created_at:
+                          type: string
+                          minLength: 1
+                          maxLength: 30
+                          format: date-time
+                          description: Дата и время создания заказа в UTC. ISO 8601 UTC, с Z.
+                      required:
+                        - order_id
+                        - status
+                        - total_amount
+                        - created_at
+                      additionalProperties: false
+                    minItems: 0
+                    description: Результат операции.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+  /api/v1/orders/{id}/status:
+    patch:
+      summary: Смена этапа сборки и доставки
+      description: 'Роли: FLORIST, ADMIN'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID ресурса
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+            format: uuid
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      order_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID заказа.
+                      previous_status:
+                        type: string
+                        enum:
+                          - NEW
+                          - PAID
+                          - IN_ASSEMBLY
+                          - READY
+                          - DELIVERED
+                        description: Статус до изменения.
+                      current_status:
+                        type: string
+                        enum:
+                          - NEW
+                          - PAID
+                          - IN_ASSEMBLY
+                          - READY
+                          - DELIVERED
+                        description: Статус после изменения.
+                    required:
+                      - order_id
+                      - previous_status
+                      - current_status
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: INVALID_UUID, VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_UUID
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: ORDER_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - ORDER_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '409':
+          description: INVALID_STATUS_TRANSITION
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_STATUS_TRANSITION
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - IN_ASSEMBLY
+                    - READY
+                    - DELIVERED
+                  description: Текущий статус заказа.
+                florist_comment:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Комментарий к изменению статуса.
+              required:
+                - status
+              additionalProperties: false
+  /api/v1/orders/{id}/pay:
+    post:
+      summary: Локальное подтверждение оплаты своего заказа
+      description: 'Роли: CLIENT'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID ресурса
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+            format: uuid
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      order_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID заказа.
+                      previous_status:
+                        type: string
+                        enum:
+                          - NEW
+                          - PAID
+                          - IN_ASSEMBLY
+                          - READY
+                          - DELIVERED
+                        description: Статус до изменения.
+                      current_status:
+                        type: string
+                        enum:
+                          - NEW
+                          - PAID
+                          - IN_ASSEMBLY
+                          - READY
+                          - DELIVERED
+                        description: Статус после изменения.
+                    required:
+                      - order_id
+                      - previous_status
+                      - current_status
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: INVALID_UUID
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_UUID
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE, ACCESS_DENIED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                          - ACCESS_DENIED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: ORDER_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - ORDER_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '409':
+          description: INVALID_STATUS_TRANSITION
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INVALID_STATUS_TRANSITION
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+  /api/v1/inventory/batches:
+    post:
+      summary: Приём партии цветов
+      description: 'Роли: ADMIN'
+      parameters: []
+      responses:
+        '201':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      batch_id:
+                        type: string
+                        minLength: 1
+                        maxLength: 36
+                        format: uuid
+                        description: UUID партии.
+                      flower_name:
+                        type: string
+                        minLength: 1
+                        maxLength: 150
+                        description: Название вида цветка для партии.
+                      qty_available:
+                        type: integer
+                        minimum: 1
+                        maximum: 1000000
+                        description: Доступное количество стеблей в партии.
+                    required:
+                      - batch_id
+                      - flower_name
+                      - qty_available
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                flower_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 150
+                  description: Название вида цветка для партии.
+                qty:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000000
+                  description: Число букетов в позиции.
+                unit_price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 100000
+                  multipleOf: 0.01
+                  description: Цена одного стебля в BYN.
+                expires_at:
+                  type: string
+                  minLength: 1
+                  maxLength: 30
+                  format: date-time
+                  description: Дата и время окончания срока годности партии в UTC. ISO 8601 UTC, с Z.
+              required:
+                - flower_name
+                - qty
+                - unit_price
+                - expires_at
+              additionalProperties: false
+  /api/v1/promo-codes/validate:
+    post:
+      summary: Проверка промокода без расходования лимита
+      description: 'Роли: CLIENT'
+      parameters: []
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                    description: Признак успешной обработки запроса.
+                  data:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        minLength: 1
+                        maxLength: 32
+                        pattern: ^[a-zA-Z0-9_-]+$
+                        description: >-
+                          Одноразовый код подтверждения, код промокода или машинный код ошибки — в
+                          зависимости от операции.
+                      discount_pct:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                        description: Скидка по промокоду в процентах.
+                      discount_amount:
+                        type: number
+                        minimum: 0
+                        maximum: 90071992547409.9
+                        multipleOf: 0.01
+                        description: Сумма скидки в BYN.
+                      final_amount:
+                        type: number
+                        minimum: 0
+                        maximum: 90071992547409.9
+                        multipleOf: 0.01
+                        description: Сумма после применения промокода в BYN.
+                    required:
+                      - code
+                      - discount_pct
+                      - discount_amount
+                      - final_amount
+                    additionalProperties: false
+                    description: Результат операции.
+        '400':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - VALIDATION_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '401':
+          description: UNAUTHORIZED, TOKEN_EXPIRED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNAUTHORIZED
+                          - TOKEN_EXPIRED
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '403':
+          description: INSUFFICIENT_ROLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INSUFFICIENT_ROLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '404':
+          description: PROMO_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PROMO_NOT_FOUND
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PAYLOAD_TOO_LARGE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '422':
+          description: PROMO_EXPIRED_OR_LIMIT
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - PROMO_EXPIRED_OR_LIMIT
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '429':
+          description: TOO_MANY_REQUESTS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - TOO_MANY_REQUESTS
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+          headers:
+            Retry-After:
+              description: Секунд до конца окна
+              schema:
+                type: integer
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+        '503':
+          description: DATABASE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                    description: Признак успешной обработки запроса.
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - DATABASE_UNAVAILABLE
+                        description: Машинный код ошибки.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: 'Content-Type: application/json'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  minLength: 1
+                  maxLength: 32
+                  pattern: ^[a-zA-Z0-9_-]+$
+                  description: >-
+                    Одноразовый код подтверждения, код промокода или машинный код ошибки — в зависимости
+                    от операции.
+                subtotal:
+                  type: number
+                  minimum: 0
+                  maximum: 100000000
+                  multipleOf: 0.01
+                  description: Сумма до применения промокода в BYN.
+              required:
+                - code
+                - subtotal
+              additionalProperties: false
+  /api/v1/dates/difference:
+    post:
+      summary: 'ЛР №3, вариант №12: разница дат'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - dateFrom
+                - dateTo
+              properties:
+                dateFrom:
+                  type: string
+                  pattern: ^\d{2}\.\d{2}\.\d{4}$
+                  description: Календарная дата ДД.ММ.ГГГГ
+                dateTo:
+                  type: string
+                  pattern: ^\d{2}\.\d{2}\.\d{4}$
+                  description: Календарная дата ДД.ММ.ГГГГ
+      responses:
+        '200':
+          description: Количество дней
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - dateFrom
+                      - dateTo
+                      - days
+                    properties:
+                      dateFrom:
+                        type: string
+                        pattern: ^\d{2}\.\d{2}\.\d{4}$
+                        description: Календарная дата ДД.ММ.ГГГГ
+                      dateTo:
+                        type: string
+                        pattern: ^\d{2}\.\d{2}\.\d{4}$
+                        description: Календарная дата ДД.ММ.ГГГГ
+                      days:
+                        type: integer
+                        description: Разница между датами в днях.
+                    description: Результат операции.
+        '400':
+          description: Ошибка ввода
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        description: >-
+                          Одноразовый код подтверждения, код промокода или машинный код ошибки — в
+                          зависимости от операции.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              description: Имя поля с ошибкой.
+                            message:
+                              type: string
+                              description: Пояснение к ошибке.
+                        description: Ошибки отдельных полей ввода.
+                    description: Сведения об ошибке.
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        description: >-
+                          Одноразовый код подтверждения, код промокода или машинный код ошибки — в
+                          зависимости от операции.
+                      message:
+                        type: string
+                        description: Пояснение к ошибке.
+                    description: Сведения об ошибке.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access-токен из login или verify
